@@ -17,16 +17,27 @@ fun getInput(puzzle: Puzzle): String = with(puzzle) {
   }
 }
 
-fun getPuzzle(year: String, day: String): Puzzle {
+fun getPuzzle(year: String, day: String): Puzzle? {
   val yr = year.filter(Char::isDigit)
   val dy = day.filter(Char::isDigit).padStart(2, '0')
   val qualifiedName = "${Puzzle::class.java.packageName}.y$yr.Day$dy"
-  val kClass = Class.forName(qualifiedName).kotlin
+  val kClass = runCatching { Class.forName(qualifiedName).kotlin }.getOrNull() ?: return null
   return (requireNotNull(kClass.objectInstance) as Puzzle)
 }
 
-fun main(args: Array<String>) = args.let { (year, day) ->
-  getPuzzle(year, day).print()
+fun main(args: Array<String>) {
+  val year = args.first()
+  val day = args.getOrNull(1)
+
+  if (day != null) {
+    getPuzzle(year, day)?.print() ?: println("Puzzle not found")
+  } else {
+    generateSequence(1) { it + 1 }
+      .map { getPuzzle(year, it.toString()) }
+      .takeWhile { it != null }
+      .filterNotNull()
+      .forEach(Puzzle::print)
+  }
 }
 
 fun downloadInput(year: Int, day: Int): String {
