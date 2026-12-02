@@ -5,4 +5,5 @@ import org.junit.jupiter.api.Nested
 
 class Solutions2026 {
   @Nested inner class Day01 : Solutions(Day01, 206750750, 25145320)
+  @Nested inner class Day02 : Solutions(Day02, 3625, 6007)
 }
